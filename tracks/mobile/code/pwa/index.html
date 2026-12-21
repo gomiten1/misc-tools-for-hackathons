@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Mi Hackathon App</title>
+</head>
+<body style="font-family:system-ui;padding:1rem">
+  <h1>Hola PWA</h1>
+  <p id="status">Registrando service worker...</p>
+  <button id="installBtn" hidden>Instalar</button>
+  <button id="cameraBtn">Probar cámara</button>
+  <video id="video" playsinline autoplay muted style="max-width:100%"></video>
+  <script>
+    const status = document.getElementById('status');
+    if ('serviceWorker' in navigator) {
+      // Requiere https o localhost.
+      navigator.serviceWorker.register('sw.js')
+        .then(() => { status.textContent = 'Listo: funciona offline tras la primera carga.'; })
+        .catch((err) => { status.textContent = 'SW falló: ' + err.message; });
+    } else {
+      status.textContent = 'Sin service worker (¿http en vez de https?)';
+    }
+
+    // Botón de instalar (solo Chrome/Android; en iOS es Compartir > Agregar a inicio).
+    let deferred;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferred = e;
+      installBtn.hidden = false;
+    });
+    installBtn.onclick = async () => { deferred.prompt(); await deferred.userChoice; installBtn.hidden = true; };
+
+    document.getElementById('cameraBtn').onclick = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        document.getElementById('video').srcObject = stream;
+      } catch (err) { status.textContent = 'Cámara: ' + err.name; }
+    };
+  </script>
+</body>
+</html>

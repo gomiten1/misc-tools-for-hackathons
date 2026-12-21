@@ -1,0 +1,16 @@
+# Postgres local: docker compose up -d
+# Conexión: postgresql://hack:hack@localhost:5432/hack
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: hack
+      POSTGRES_PASSWORD: hack
+      POSTGRES_DB: hack
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbData:/var/lib/postgresql/data
+
+volumes:
+  dbData:
